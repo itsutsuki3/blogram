@@ -20,7 +20,7 @@ function stripTags(html) {
 }
 
 function tag(block, name) {
-  const match = block.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`));
+  const match = block.match(new RegExp(`<${name}>([\s\\S]*?)</${name}>`));
   return match ? decodeEntities(match[1]) : "";
 }
 
@@ -29,18 +29,18 @@ function firstImage(item, ...htmlFields) {
   if (media) return decodeEntities(media[1]);
 
   for (const html of htmlFields) {
-    const images = [...html.matchAll(/<img\\b([^>]*)>/gi)];
+    const images = [...html.matchAll(/<img\b([^>]*)>/gi)];
     for (const image of images) {
       const attrs = image[1];
       const candidates = [
         attrs.match(/data-(?:src|original|lazy-src)=["']([^"']+)["']/i),
-        attrs.match(/\\bsrc=["']([^"']+)["']/i),
-        attrs.match(/\\bsrcset=["']([^"']+)["']/i),
+        attrs.match(/\bsrc=["']([^"']+)["']/i),
+        attrs.match(/\bsrcset=["']([^"']+)["']/i),
       ];
       for (const candidate of candidates) {
         if (!candidate) continue;
-        const value = decodeEntities(candidate[1].split(",")[0].trim().split(/\\s+/)[0]);
-        if (value && !/^data:image\\//i.test(value) && !/transparent\\.gif/i.test(value)) return value;
+        const value = decodeEntities(candidate[1].split(",")[0].trim().split(/\s+/)[0]);
+        if (value && !/^data:image\//i.test(value) && !/transparent\.gif/i.test(value)) return value;
       }
     }
   }
