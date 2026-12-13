@@ -47,6 +47,33 @@ function firstImage(item, ...htmlFields) {
   return "";
 }
 
+async function addArticleThumbnails(posts) {
+  return Promise.all(posts.map(async (post) => {
+    if (post.image || !post.url) return post;
+    try {
+      const response = await fetch(post.url, {
+        headers: { Accept: "text/html" },
+        cf: { cacheTtl: 3600, cacheEverything: true },
+      });
+      if (!response.ok) return post;
+      const html = await response.text();
+      const metaTags = html.match(/<meta\b[^>]*>/gi) || [];
+      for (const meta of metaTags) {
+        const property = meta.match(/(?:property|name)=["'](og:image|twitter:image)["']/i);
+        if (!property) continue;
+        const content = meta.match(/\bcontent=["']([^"']+)["']/i);
+        if (content) {
+          post.image = decodeEntities(content[1]);
+          break;
+        }
+      }
+    } catch (error) {
+      // Keep the post available even when its page image cannot be fetched.
+    }
+    return post;
+  }));
+}
+
 function parseFeed(xml) {
   const posts = [];
   const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
@@ -80,7 +107,7 @@ export default {
           cf: { cacheTtl: 600, cacheEverything: true },
         });
         if (!response.ok) throw new Error(`feed HTTP ${response.status}`);
-        const posts = parseFeed(await response.text());
+        const posts = await addArticleThumbnails(parseFeed(await response.text()));
         if (!posts.length) throw new Error("feed has no items");
         return Response.json(
           { posts, updatedAt: new Date().toISOString(), source: FEED_URL },
