@@ -24,6 +24,29 @@ function tag(block, name) {
   return match ? decodeEntities(match[1]) : "";
 }
 
+function firstImage(item, ...htmlFields) {
+  const media = item.match(/<(?:media:thumbnail|media:content|enclosure)[^>]+(?:url|href)=["']([^"']+)["']/i);
+  if (media) return decodeEntities(media[1]);
+
+  for (const html of htmlFields) {
+    const images = [...html.matchAll(/<img\\b([^>]*)>/gi)];
+    for (const image of images) {
+      const attrs = image[1];
+      const candidates = [
+        attrs.match(/data-(?:src|original|lazy-src)=["']([^"']+)["']/i),
+        attrs.match(/\\bsrc=["']([^"']+)["']/i),
+        attrs.match(/\\bsrcset=["']([^"']+)["']/i),
+      ];
+      for (const candidate of candidates) {
+        if (!candidate) continue;
+        const value = decodeEntities(candidate[1].split(",")[0].trim().split(/\\s+/)[0]);
+        if (value && !/^data:image\\//i.test(value) && !/transparent\\.gif/i.test(value)) return value;
+      }
+    }
+  }
+  return "";
+}
+
 function parseFeed(xml) {
   const posts = [];
   const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
@@ -32,8 +55,8 @@ function parseFeed(xml) {
       decodeEntities(m[1])
     );
     const content = tag(item, "content:encoded");
-    const imageMatch = content.match(/<img[^>]+src="([^"]+)"/);
-    const excerpt = stripTags(tag(item, "description")).slice(0, 140);
+    const description = tag(item, "description");
+    const excerpt = stripTags(description).slice(0, 140);
     posts.push({
       id: `rss-${index}`,
       title: tag(item, "title"),
@@ -41,7 +64,7 @@ function parseFeed(xml) {
       date: tag(item, "pubDate"),
       excerpt,
       tags,
-      image: imageMatch ? imageMatch[1] : "",
+      image: firstImage(item, content, description),
     });
   });
   return posts;
