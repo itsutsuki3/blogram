@@ -47,7 +47,38 @@ function firstImage(item, ...htmlFields) {
   return "";
 }
 
-async function addArticleThumbnails(posts) {
+function normalizeArticlePath(value) {
+  try {
+    return new URL(value).pathname.replace(/\\/+$/, "");
+  } catch {
+    return "";
+  }
+}
+
+async function loadThumbnailMap(env, requestUrl) {
+  try {
+    const csvUrl = new URL("/data/thumbnails.csv", requestUrl);
+    const response = await env.ASSETS.fetch(new Request(csvUrl));
+    if (!response.ok) return new Map();
+    const lines = (await response.text()).split(/\\r?\\n/).slice(1);
+    const map = new Map();
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      const [articleUrl, imageUrl] = line.split(",");
+      if (articleUrl && imageUrl) map.set(normalizeArticlePath(articleUrl), imageUrl.trim());
+    }
+    return map;
+  } catch (error) {
+    return new Map();
+  }
+}
+
+async function addArticleThumbnails(posts, env, requestUrl) {
+  const thumbnails = await loadThumbnailMap(env, requestUrl);
+  for (const post of posts) {
+    const imageUrl = thumbnails.get(normalizeArticlePath(post.url));
+    if (imageUrl) post.image = imageUrl;
+  }
   const missing = posts.filter((post) => !post.image && post.url);
   if (!missing.length) return posts;
 
@@ -128,7 +159,7 @@ export default {
           cf: { cacheTtl: 600, cacheEverything: true },
         });
         if (!response.ok) throw new Error(`feed HTTP ${response.status}`);
-        const posts = await addArticleThumbnails(parseFeed(await response.text()));
+        const posts = await addArticleThumbnails(parseFeed(await response.text()), env, request.url);
         if (!posts.length) throw new Error("feed has no items");
         return Response.json(
           { posts, updatedAt: new Date().toISOString(), source: FEED_URL },
