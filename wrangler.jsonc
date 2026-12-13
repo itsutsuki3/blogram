@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "blogram",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  }
+}

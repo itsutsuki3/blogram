@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bloglam | 大学生活のすゝめ</title>
+  <meta name="description" content="大学生活のすゝめの最新記事をInstagram風フィードで紹介します。">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bloglam | 大学生活のすゝめ">
+  <meta property="og:description" content="大学生活のすゝめの最新記事フィード">
+  <meta property="og:image" content="https://itsuki-campuslife.com/wp-content/uploads/2021/12/cropped-%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3%EF%BC%88%E6%AD%A3%E6%96%B9%E5%BD%A2%EF%BC%89webp-192x192.webp">
+  <link rel="icon" href="https://itsuki-campuslife.com/wp-content/uploads/2021/12/cropped-%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3%EF%BC%88%E6%AD%A3%E6%96%B9%E5%BD%A2%EF%BC%89webp-32x32.webp">
+  <link rel="apple-touch-icon" href="https://itsuki-campuslife.com/wp-content/uploads/2021/12/cropped-%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3%EF%BC%88%E6%AD%A3%E6%96%B9%E5%BD%A2%EF%BC%89webp-180x180.webp">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('bloglam-theme')||'light'}catch(e){}</script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data/posts.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#feed">記事一覧へ</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Bloglam ホーム">Bloglam</a>
+    <div class="top-actions">
+      <button class="icon-button" id="searchToggle" aria-label="タイトル検索" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 4.8 4.8"/></svg></button>
+      <button class="icon-button" data-action="theme" aria-label="テーマを切り替える" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.6 8.6 0 1 1 10.9 3.2a6.7 6.7 0 0 0 9.9 9.9Z"/></svg></button>
+    </div>
+  </header>
+  <main class="layout" id="feed">
+    <section class="profile" aria-label="ブログプロフィール">
+      <div class="avatar-ring"><img class="avatar" src="https://itsuki-campuslife.com/wp-content/uploads/2021/12/cropped-%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3%EF%BC%88%E6%AD%A3%E6%96%B9%E5%BD%A2%EF%BC%89webp-192x192.webp" alt="大学生活のすゝめのプロフィール画像" width="150" height="150"></div>
+      <div class="profile-content">
+        <div class="profile-top"><h1>大学生活のすゝめ</h1><a class="profile-blog-link" href="https://itsuki-campuslife.com/" target="_blank" rel="noopener noreferrer">ブログを見る <span aria-hidden="true">↗</span></a></div>
+        <ul class="stats"><li><strong id="postCount">—</strong> 投稿</li><li><strong>6</strong> ジャンル</li><li><strong>ブログ</strong> <a href="https://itsuki-campuslife.com/" target="_blank" rel="noopener noreferrer">itsuki-campuslife.com ↗</a></li></ul>
+        <div class="bio"><strong>大学生活のすゝめ</strong><p>旅行・ガジェット・趣味の雑記ブログ。理系ブロガー・いつきが、体験や気になることを自分で調べて綴っています。</p></div>
+      </div>
+    </section>
+    <section class="highlights-section" aria-label="ブログのジャンル">
+      <div class="highlights" id="highlights" role="group" aria-label="ジャンルで記事を絞り込む"></div>
+    </section>
+    <section class="feed-section" aria-label="記事一覧">
+      <div class="feed-heading"><span class="grid-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></span><span>投稿</span><span class="feed-status" id="feedStatus" aria-live="polite">記事を読み込み中…</span></div>
+      <div class="search-panel" id="searchPanel" hidden><label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 4.8 4.8"/></svg><input id="searchInput" type="search" placeholder="記事タイトルで検索" autocomplete="off"><button id="searchClear" type="button" aria-label="検索をクリア">×</button></label></div>
+      <div class="result-meta"><p id="resultCount" aria-live="polite"></p><button id="resetFilter" type="button" hidden>絞り込みを解除</button></div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden><h3>記事が見つかりませんでした</h3><p>別のタイトルやジャンルで検索してください。</p></div>
+      <p class="refresh-note">記事一覧はブログの RSS から自動更新されます。</p>
+    </section>
+  </main>
+  <footer class="footer">© <span id="year"></span> <a href="https://itsuki-campuslife.com/" target="_blank" rel="noopener noreferrer">大学生活のすゝめ</a> · Bloglam</footer>
+</body>
+</html>
