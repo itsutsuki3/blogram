@@ -48,30 +48,51 @@ function firstImage(item, ...htmlFields) {
 }
 
 async function addArticleThumbnails(posts) {
-  return Promise.all(posts.map(async (post) => {
-    if (post.image || !post.url) return post;
-    try {
-      const response = await fetch(post.url, {
-        headers: { Accept: "text/html" },
-        cf: { cacheTtl: 3600, cacheEverything: true },
-      });
-      if (!response.ok) return post;
-      const html = await response.text();
-      const metaTags = html.match(/<meta\b[^>]*>/gi) || [];
-      for (const meta of metaTags) {
-        const property = meta.match(/(?:property|name)=["'](og:image|twitter:image)["']/i);
-        if (!property) continue;
-        const content = meta.match(/\bcontent=["']([^"']+)["']/i);
-        if (content) {
-          post.image = decodeEntities(content[1]);
-          break;
-        }
-      }
-    } catch (error) {
-      // Keep the post available even when its page image cannot be fetched.
+  const missing = posts.filter((post) => !post.image && post.url);
+  if (!missing.length) return posts;
+
+  try {
+    const postsUrl = new URL("/wp-json/wp/v2/posts", FEED_URL);
+    postsUrl.searchParams.set("per_page", "100");
+    postsUrl.searchParams.set("_fields", "link,featured_media");
+    const postsResponse = await fetch(postsUrl, {
+      headers: { Accept: "application/json" },
+      cf: { cacheTtl: 3600, cacheEverything: true },
+    });
+    if (!postsResponse.ok) return posts;
+
+    const wordpressPosts = await postsResponse.json();
+    const postByPath = new Map(
+      wordpressPosts.map((post) => [
+        new URL(post.link).pathname.replace(/\/+$/, ""),
+        post,
+      ])
+    );
+    const mediaIds = [...new Set(missing
+      .map((post) => postByPath.get(new URL(post.url).pathname.replace(/\/+$/, ""))?.featured_media)
+      .filter((id) => id > 0))];
+    if (!mediaIds.length) return posts;
+
+    const mediaUrl = new URL("/wp-json/wp/v2/media", FEED_URL);
+    mediaUrl.searchParams.set("include", mediaIds.join(","));
+    mediaUrl.searchParams.set("_fields", "id,source_url");
+    const mediaResponse = await fetch(mediaUrl, {
+      headers: { Accept: "application/json" },
+      cf: { cacheTtl: 3600, cacheEverything: true },
+    });
+    if (!mediaResponse.ok) return posts;
+
+    const mediaById = new Map(
+      (await mediaResponse.json()).map((media) => [media.id, media.source_url])
+    );
+    for (const post of missing) {
+      const wordpressPost = postByPath.get(new URL(post.url).pathname.replace(/\/+$/, ""));
+      if (wordpressPost) post.image = mediaById.get(wordpressPost.featured_media) || "";
     }
-    return post;
-  }));
+  } catch (error) {
+    // Keep the feed available even when WordPress image metadata is unavailable.
+  }
+  return posts;
 }
 
 function parseFeed(xml) {
