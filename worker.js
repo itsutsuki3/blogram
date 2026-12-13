@@ -57,8 +57,10 @@ function normalizeArticlePath(value) {
 
 async function loadThumbnailMap(env, requestUrl) {
   try {
-    const csvUrl = new URL("/data/thumbnails.csv", requestUrl);
-    const response = await env.ASSETS.fetch(new Request(csvUrl));
+    const response = await fetch("https://raw.githubusercontent.com/itsutsuki3/blogram/main/data/thumbnails.csv", {
+      headers: { Accept: "text/csv" },
+      cf: { cacheTtl: 3600, cacheEverything: true },
+    });
     if (!response.ok) return new Map();
     const lines = (await response.text()).split(/\\r?\\n/).slice(1);
     const map = new Map();
